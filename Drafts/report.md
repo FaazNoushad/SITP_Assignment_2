@@ -1,10 +1,10 @@
 # ROLE OF DIGITAL IMAGE PROCESSING IN DATA SCIENCE
 
-**Institute Name:** [Enter Institute Name]  
+**Institute Name:** Indian Statistical Institute, Bangalore Centre  
 **Assignment:** 2  
-**Student Name:** [Enter Student Name]  
-**Student Roll No.:** [Enter Roll Number]  
-**Course/Subject:** [Enter Course Name]  
+**Student Name:** TANISH GHOSH  
+**Student Roll No.:** BSD-BG-2420  
+**Course/Subject:** Signal, Image & Text Processing  
 **Submitted to:** Prof. Daya Sagar  
 
 ## Abstract
@@ -136,6 +136,8 @@ Early layers may learn edges and simple textures; deeper layers combine them int
 
 Deep learning reduces the need for hand-designed features but does not remove the need for DIP. Images still require calibration, resizing, quality checks, augmentation and appropriate train-test splitting. Transfer learning, in which a network pretrained on a large dataset is adapted to a specific task, is especially valuable when labelled domain data is limited. Augmentation such as rotation, crop, brightness change, blur or horizontal flip can improve invariance, but it must preserve the meaning of the label. A vertical flip may be valid for a road scene but invalid for text or a medical image with directional anatomy.
 
+Classical DIP also remains visible inside modern AI systems. A convolutional layer is a bank of learned spatial filters, while image pyramids, geometric warps, histogram correction, morphological hole-filling and non-maximum suppression are commonly used before or after a neural network. This combination is valuable because the learned model provides flexibility and the engineered operations provide geometric constraints, efficiency and interpretability.
+
 **Figure 3. How a convolutional neural network builds visual features**  
 [[FIGURE:figure3_cnn_pipeline.png]]
 
@@ -151,11 +153,17 @@ Calibration is also important: a predicted probability of 0.8 should correspond 
 
 ### 6.1 Healthcare and biomedical imaging
 
-Radiographs, magnetic resonance images, CT scans, ultrasound and microscopy produce high-value image data. DIP can remove noise, align slices, enhance contrast, segment organs and quantify lesions or cell morphology. Data science can then assist in screening, prognosis, treatment planning and population-level research. The clinical context makes validation critical. A model must be tested across hospitals, devices and patient populations; a high laboratory score cannot by itself justify autonomous diagnosis. Human oversight, uncertainty reporting, privacy protection and prospective evaluation are essential.
+Radiographs, magnetic resonance images, CT scans, ultrasound and microscopy produce high-value image data. DIP can remove noise, align slices, enhance contrast, segment organs and quantify lesions or cell morphology. A useful extension is **radiomics**: an image is treated as a measurement instrument from which intensity, shape and texture features are extracted and combined with clinical variables. For example, tumour volume, boundary irregularity and local texture can become predictors of prognosis or treatment response. Data science can then assist in screening, prognosis, treatment planning and population-level research. The clinical context makes validation critical. A model must be tested across hospitals, devices and patient populations; a high laboratory score cannot by itself justify autonomous diagnosis. Human oversight, uncertainty reporting, privacy protection and prospective evaluation are essential.
 
 ### 6.2 Remote sensing and climate analysis
 
-Satellite and drone imagery support crop mapping, deforestation monitoring, urban growth analysis, flood assessment and estimation of vegetation health. Atmospheric correction and geometric registration are central DIP steps. Spectral indices such as the Normalised Difference Vegetation Index (NDVI) use combinations of reflectance bands to estimate vegetation condition. Classification and change-detection models can process large areas, while uncertainty maps identify regions requiring field verification.
+Satellite and drone imagery support crop mapping, deforestation monitoring, urban growth analysis, flood assessment and estimation of vegetation health. Atmospheric correction and geometric registration are central DIP steps. In precision agriculture, the Normalised Difference Vegetation Index (NDVI) uses red and near-infrared reflectance:
+
+\[
+NDVI=\frac{NIR-Red}{NIR+Red}.
+\]
+
+Higher values generally indicate healthier vegetation, although soil, atmospheric conditions and crop type must be considered. A practical pipeline masks field boundaries, smooths NDVI over time, and combines the resulting growth curve with temperature, rainfall and soil data to forecast yield. Similar image-processing ideas support satellite-based poverty estimation and economic monitoring: a night-light raster can be calibrated, de-noised and aggregated before being related to population or regional output. Classification and change-detection models can process large areas, while uncertainty maps identify regions requiring field verification.
 
 ### 6.3 Manufacturing and predictive maintenance
 
@@ -213,6 +221,12 @@ Digital image processing is a foundational component of data science whenever th
 
 The main lesson is that a prediction model cannot compensate for an undefined target, a biased sample, poor acquisition or hidden leakage. DIP determines what the model is allowed to see, and data science determines whether what it sees supports a valid conclusion. A successful image-analytics project should therefore be judged not only by its score, but also by the quality of its measurements, reproducibility, interpretability, fairness, uncertainty and usefulness in the real setting. In this integrated form, DIP enables data science to turn images into evidence for better decisions.
 
+## 10. Practical Checklist for an Image-Based Data-Science Project
+
+A reliable project should answer the following questions before a model is trusted. First, what physical quantity does each pixel represent, and how were the sensor, resolution, illumination and calibration recorded? Second, what is the unit of analysis: a complete image, a patch, an object, a slice, or an individual pixel? Third, are the labels consistent with that unit, and were ambiguous examples reviewed by more than one annotator? Fourth, were duplicate images and near-identical frames kept out of the test set before augmentation? Fifth, does every preprocessing operation have a documented reason, and can the same operation be reproduced during deployment? Sixth, are performance and uncertainty reported separately for different devices, locations, classes and subject groups?
+
+This checklist connects technical quality with scientific validity. A high score is not convincing if the test images came from the same patient, machine or field as the training images. Similarly, a visually pleasing enhancement is not automatically beneficial if it removes a small defect or changes a clinically meaningful intensity. Error analysis should therefore be treated as a measurement audit: inspect representative false positives and false negatives, trace them back through acquisition and preprocessing, and decide whether the remedy is a new filter, a better label, a new sampling protocol or a different model. Keeping the original image, processed image, prediction, confidence and processing version together creates an auditable record. This discipline makes DIP a dependable part of data science rather than an invisible collection of arbitrary transformations.
+
 ## References
 
 1. Gonzalez, R. C., & Woods, R. E. (2018). *Digital Image Processing* (4th ed.). Pearson.
@@ -230,4 +244,7 @@ The main lesson is that a prediction model cannot compensate for an undefined ta
 13. Litjens, G., et al. (2017). A survey on deep learning in medical image analysis. *Medical Image Analysis, 42*, 60–88.
 14. UNESCO. (2021). *Recommendation on the Ethics of Artificial Intelligence*.
 15. Mitchell, M., et al. (2019). Model cards for model reporting. *FAT* conference, 220–229.
+16. Gillies, R. J., Kinahan, P. E., & Hricak, H. (2016). Radiomics: Images are more than pictures, they are data. *Radiology, 278*(2), 563–577.
+17. Lobell, D. B., et al. (2015). A scalable satellite-based crop yield mapper. *Remote Sensing of Environment, 164*, 324–333.
+18. Henderson, J. V., Storeygard, A., & Weil, D. N. (2012). Measuring economic growth from outer space. *American Economic Review, 102*(2), 994–1028.
 

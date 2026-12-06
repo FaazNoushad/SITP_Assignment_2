@@ -6,7 +6,7 @@ from PIL import Image
 
 ROOT = Path(__file__).parent
 SRC = ROOT / 'report.md'
-OUT = ROOT / 'Role_of_Digital_Image_Processing_in_Data_Science_with_Diagrams.docx'
+OUT = ROOT / 'Role_of_Digital_Image_Processing_in_Data_Science_FINAL.docx'
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 
 def w(tag, attrs='', body=''):
@@ -28,6 +28,22 @@ def inline(text, size=24):
         else: out.append(run(p, size=size))
     return ''.join(out)
 
+def math_text(text):
+    # Convert the small LaTeX subset used in the report into readable Word text.
+    text = text.strip().replace('\\qquad', '    ')
+    text = text.replace('\\nabla', '∇').replace('\\partial', '∂').replace('\\sum', 'Σ')
+    text = text.replace('\\Delta', 'Δ').replace('\\gamma', 'γ').replace('\\lambda', 'λ')
+    text = text.replace('\\approx', '≈').replace('\\times', '×').replace('\\cdot', '·')
+    text = text.replace('\\in', '∈').replace('\\sqrt', '√').replace('\\left', '').replace('\\right', '')
+    for _ in range(3):
+        text = re.sub(r'\\frac\{([^{}]*)\}\{([^{}]*)\}', r'(\1)/(\2)', text)
+    text = text.replace('{', '').replace('}', '').replace('_', '')
+    return text
+
+def equation_para(text):
+    ppr = '<w:spacing w:before="30" w:after="60" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/>'
+    return f'<w:p><w:pPr>{ppr}</w:pPr>{run(math_text(text), italic=True, size=24, font="Cambria Math")}</w:p>'
+
 def para(text='', kind='body'):
     if kind == 'title': before, after, align, size, first = 0, 160, 'center', 32, 0
     elif kind == 'h1': before, after, align, size, first = 180, 80, 'left', 28, 0
@@ -35,7 +51,7 @@ def para(text='', kind='body'):
     elif kind == 'caption': before, after, align, size, first = 0, 60, 'center', 20, 0
     elif kind == 'list': before, after, align, size, first = 0, 35, 'left', 24, 0
     else: before, after, align, size, first = 0, 100, 'left', 24, 360
-    ppr = f'<w:spacing w:before="{before}" w:after="{after}" w:line="276" w:lineRule="auto"/>'
+    ppr = f'<w:spacing w:before="{before}" w:after="{after}" w:line="240" w:lineRule="auto"/>'
     if first: ppr += f'<w:ind w:firstLine="{first}"/>'
     if align == 'center': ppr += '<w:jc w:val="center"/>'
     return f'<w:p><w:pPr>{ppr}</w:pPr>{inline(text, size)}</w:p>'
@@ -57,9 +73,9 @@ def image_paragraph(rid, image_id, name):
         width, height = im.size
     cx = 6223000
     cy = int(cx * height / width)
-    if cy > 3000000:
-        cx = int(cx * 3000000 / cy)
-        cy = 3000000
+    if cy > 2200000:
+        cx = int(cx * 2200000 / cy)
+        cy = 2200000
     drawing = f'''<w:drawing xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{cx}" cy="{cy}"/><wp:docPr id="{image_id}" name="{name}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="{image_id}" name="{name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing>'''
     return f'<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="20" w:after="80"/></w:pPr>{drawing}</w:p>'
 
@@ -70,6 +86,7 @@ def build():
     next_rid = 4
     image_id = 1
     in_code = False
+    in_equation = False
     code = []
     i = 0
     while i < len(lines):
@@ -84,6 +101,12 @@ def build():
             i += 1; continue
         if in_code:
             code.append(line); i += 1; continue
+        if line.strip() == '\\[':
+            in_equation = True; i += 1; continue
+        if line.strip() == '\\]':
+            in_equation = False; i += 1; continue
+        if in_equation:
+            body.append(equation_para(line)); i += 1; continue
         if not line.strip(): i += 1; continue
         if line.startswith('# '): body.append(para(line[2:], 'title'))
         elif line.startswith('## '): body.append(para(line[3:], 'h1'))
@@ -108,7 +131,7 @@ def build():
         i += 1
     sect = '<w:sectPr><w:pgSz w:w="11907" w:h="16840"/><w:pgMar w:top="940" w:right="1080" w:bottom="900" w:left="1080"/><w:footerReference w:type="default" r:id="rId1"/></w:sectPr>'
     document = f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="{W}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>{"".join(body)}{sect}</w:body></w:document>'
-    styles = f'<?xml version="1.0" encoding="UTF-8"?><w:styles xmlns:w="{W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>'
+    styles = f'<?xml version="1.0" encoding="UTF-8"?><w:styles xmlns:w="{W}"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="24"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>'
     footer = f'<?xml version="1.0" encoding="UTF-8"?><w:ftr xmlns:w="{W}"><w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t>Page </w:t></w:r><w:fldSimple w:instr="PAGE"/></w:p></w:ftr>'
     content_types = '''<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>'''
     rels = '''<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'''
